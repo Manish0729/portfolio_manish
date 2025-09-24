@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  /* Deep Space Purple Theme */
+  --background: #0D0B14;
+  --foreground: #EAE6FF;
+  --ui-elements: #1A142D;
+  --primary-accent: #9D50BB;
+  --text-subtle: #EAE6FF;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ui-elements: var(--ui-elements);
+  --color-primary-accent: var(--primary-accent);
+  --color-text-subtle: var(--text-subtle);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Project Image Consistency */
+.project-image-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.project-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transition: transform 0.3s ease;
+}
+
+.project-image-container:hover img {
+  transform: scale(1.05);
+}
+
+/* Responsive Project Cards */
+.project-card {
+  min-height: 500px;
+  max-height: 600px;
+}
+
+@media (max-width: 640px) {
+  .project-card {
+    min-height: 450px;
+    max-height: 550px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .project-card {
+    min-height: 520px;
+    max-height: 620px;
+  }
+}
+
+/* Ensure grid items have equal heights */
+.grid > * {
+  display: flex;
+  flex-direction: column;
+}
