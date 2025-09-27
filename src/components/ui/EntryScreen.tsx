@@ -5,10 +5,13 @@ import { Brain, Sparkles, ArrowRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 interface EntryScreenProps {
+  title: string;
+  subtitle: string;
+  buttonText: string;
   onEnter: () => void;
 }
 
-export function EntryScreen({ onEnter }: EntryScreenProps) {
+export function EntryScreen({ title, subtitle, buttonText, onEnter }: EntryScreenProps) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export function EntryScreen({ onEnter }: EntryScreenProps) {
     <motion.div 
       className="fixed inset-0 bg-black flex flex-col items-center justify-center z-50"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: 1.5 }}
     >
       {/* Animated background particles */}
@@ -86,9 +89,15 @@ export function EntryScreen({ onEnter }: EntryScreenProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
-          className="text-5xl md:text-7xl font-bold text-white mb-4"
+          className="text-5xl md:text-7xl font-bold mb-4"
+          style={{
+            background: 'linear-gradient(to right, #A855F7, #E9D5FF)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text'
+          }}
         >
-          Synaptic Mind
+          {title}
         </motion.h1>
 
         {/* Subtitle */}
@@ -98,7 +107,7 @@ export function EntryScreen({ onEnter }: EntryScreenProps) {
           transition={{ delay: 1 }}
           className="text-xl md:text-2xl text-purple-300 mb-8"
         >
-          Interactive Neural Network Visualization
+          {subtitle}
         </motion.p>
 
         {/* Description */}
@@ -126,7 +135,7 @@ export function EntryScreen({ onEnter }: EntryScreenProps) {
           onClick={onEnter}
           className="group bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl flex items-center gap-3 mx-auto"
         >
-          <span className="text-lg font-semibold">Enter Neural Network</span>
+          <span className="text-lg font-semibold">{buttonText}</span>
           <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
         </motion.button>
       </div>

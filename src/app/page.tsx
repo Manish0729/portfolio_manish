@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ViewToggle from '@/components/ui/ViewToggle';
 import ProjectModal from '@/components/ui/ProjectModal';
@@ -10,14 +10,9 @@ import ClassicView from '@/components/classic-view/ClassicView';
 import { Project } from '@/data/types';
 
 export default function Home() {
-  const [viewMode, setViewMode] = useState<'interactive' | 'classic'>('interactive');
+  const [appState, setAppState] = useState<'classicEntry' | 'classicView' | 'synapticEntry' | 'synapticView'>('classicEntry');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isExperienceStarted, setIsExperienceStarted] = useState(false);
-
-  const toggleView = () => {
-    setViewMode(prev => prev === 'interactive' ? 'classic' : 'interactive');
-  };
 
   const handleProjectClick = (project: Project) => {
     setSelectedProject(project);
@@ -29,29 +24,55 @@ export default function Home() {
     setSelectedProject(null);
   };
 
-  const handleEnterExperience = () => {
-    setIsExperienceStarted(true);
+  // Handle navigation from case studies
+  useEffect(() => {
+    // Check URL parameters to see if we're coming from a case study
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('from') === 'case-study') {
+      setAppState('classicView');
+      // Clean up the URL parameter
+      window.history.replaceState({}, '', '/');
+    }
+  }, []);
+
+  const handleClassicEntry = () => {
+    setAppState('classicView');
   };
 
-  // Show entry screen first
-  if (!isExperienceStarted) {
-    return <EntryScreen onEnter={handleEnterExperience} />;
-  }
+  const handleSynapticEntry = () => {
+    setAppState('synapticView');
+  };
 
-  return (
-    <div className="relative min-h-screen" style={{ backgroundColor: '#0D0B14' }}>
-      <AnimatePresence mode="wait">
-        {viewMode === 'interactive' ? (
+  const handleSwitchToInteractive = () => {
+    setAppState('synapticEntry');
+  };
+
+  const handleSwitchToClassic = () => {
+    setAppState('classicView');
+  };
+
+  // Render based on appState
+  const renderContent = () => {
+    switch (appState) {
+      case 'classicEntry':
+        return (
           <motion.div
-            key="interactive"
-            initial={{ opacity: 0 }}
+            key="classicEntry"
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.3 }}
           >
-            <InteractiveView onProjectClick={handleProjectClick} />
+            <EntryScreen
+              title="Manish Kumar"
+              subtitle="Crafting intelligent experiences where data meets design."
+              buttonText="Begin"
+              onEnter={handleClassicEntry}
+            />
           </motion.div>
-        ) : (
+        );
+      case 'classicView':
+        return (
           <motion.div
             key="classic"
             initial={{ opacity: 0 }}
@@ -60,12 +81,57 @@ export default function Home() {
             transition={{ duration: 0.5 }}
           >
             <ClassicView />
+            <ViewToggle 
+              viewMode="classic" 
+              onToggle={handleSwitchToInteractive}
+              showSwitchToInteractive={true}
+            />
           </motion.div>
-        )}
-      </AnimatePresence>
+        );
+      case 'synapticEntry':
+        return (
+          <motion.div
+            key="synapticEntry"
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <EntryScreen
+              title="The Synaptic Mind"
+              subtitle="Where skills become projects, and ideas become reality. An interactive exploration."
+              buttonText="Enter the Mindscape"
+              onEnter={handleSynapticEntry}
+            />
+          </motion.div>
+        );
+      case 'synapticView':
+        return (
+          <motion.div
+            key="interactive"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <InteractiveView onProjectClick={handleProjectClick} />
+            <ViewToggle 
+              viewMode="interactive" 
+              onToggle={handleSwitchToClassic}
+              showSwitchToInteractive={false}
+            />
+          </motion.div>
+        );
+      default:
+        return null;
+    }
+  };
 
-      {/* View Toggle */}
-      <ViewToggle viewMode={viewMode} onToggle={toggleView} />
+  return (
+    <div className="relative min-h-screen" style={{ backgroundColor: '#0D0B14' }}>
+      <AnimatePresence mode="wait">
+        {renderContent()}
+      </AnimatePresence>
 
       {/* Project Modal */}
       <ProjectModal

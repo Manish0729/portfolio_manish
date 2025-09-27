@@ -1,11 +1,12 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Star, GitFork, Users, User, Heart } from 'lucide-react';
+import { Star, GitFork, Users, User, Heart, FileText } from 'lucide-react';
 import { projects } from '@/data';
 import { Project } from '@/data/types';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface ProjectCardProps {
   project: Project;
@@ -17,6 +18,11 @@ function ProjectCard({ project, index }: ProjectCardProps) {
   const [likeCount, setLikeCount] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  
+  // GitHub star system state
+  const [starCount, setStarCount] = useState(0);
+  const [hasStarred, setHasStarred] = useState(false);
+  const [isStarLoading, setIsStarLoading] = useState(true);
 
   const getProjectIcon = (title: string) => {
     if (title.includes('AI') || title.includes('Safety')) return '🤖';
@@ -53,51 +59,82 @@ function ProjectCard({ project, index }: ProjectCardProps) {
   // Use static GitHub stats from project data
   const githubStats = project.githubStats || { stars: 0, forks: 0 };
 
-  // Initialize like system
+  // Initialize like system and GitHub stars
   useEffect(() => {
-    const initializeLikes = async () => {
+    const initializeData = async () => {
       try {
-        // Check localStorage for user's like status
+        // Initialize likes
         const likedKey = `liked_${project.id}`;
         const userHasLiked = localStorage.getItem(likedKey) === 'true';
         setHasLiked(userHasLiked);
 
-        // Fetch current like count from API - CRITICAL: Always fetch from database
-        const response = await fetch(`/api/likes/${project.id}`);
-        if (response.ok) {
-          const data = await response.json();
-          console.log(`Fetched like count for ${project.id}:`, data.likeCount);
+        // Fetch current like count from API
+        const likeResponse = await fetch(`/api/likes/${project.id}`);
+        if (likeResponse.ok) {
+          const likeData = await likeResponse.json();
+          console.log(`Fetched like count for ${project.id}:`, likeData.likeCount);
           
-          // If API returns 0 but we have a stored count, use the stored count
           const storedCount = localStorage.getItem(`count_${project.id}`);
-          if (data.likeCount === 0 && storedCount && parseInt(storedCount, 10) > 0) {
+          if (likeData.likeCount === 0 && storedCount && parseInt(storedCount, 10) > 0) {
             console.log(`Using stored count for ${project.id}:`, storedCount);
             setLikeCount(parseInt(storedCount, 10));
           } else {
-            setLikeCount(data.likeCount || 0);
+            setLikeCount(likeData.likeCount || 0);
           }
         } else {
-          console.error(`Failed to fetch like count for ${project.id}:`, response.status);
-          // Fallback: try to get from localStorage if available
+          console.error(`Failed to fetch like count for ${project.id}:`, likeResponse.status);
           const storedCount = localStorage.getItem(`count_${project.id}`);
           if (storedCount) {
             setLikeCount(parseInt(storedCount, 10));
           }
         }
+
+        // Initialize GitHub stars
+        const starredKey = `starred_${project.id}`;
+        const userHasStarred = localStorage.getItem(starredKey) === 'true';
+        setHasStarred(userHasStarred);
+
+        // Extract repo name from GitHub URL
+        if (project.github) {
+          const repoMatch = project.github.match(/github\.com\/([^\/]+\/[^\/]+)/);
+          if (repoMatch) {
+            const repoName = repoMatch[1];
+            
+            // Fetch live star count from GitHub API
+            const starResponse = await fetch(`/api/github-stars?repo=${repoName}`);
+            if (starResponse.ok) {
+              const starData = await starResponse.json();
+              console.log(`Fetched GitHub stars for ${repoName}:`, starData.stars);
+              setStarCount(starData.stars || 0);
+            } else {
+              console.error(`Failed to fetch GitHub stars for ${repoName}:`, starResponse.status);
+              // Fallback to static data
+              setStarCount(project.githubStats?.stars || 0);
+            }
+          } else {
+            // Fallback to static data if GitHub URL format is unexpected
+            setStarCount(project.githubStats?.stars || 0);
+          }
+        } else {
+          // No GitHub URL, use static data
+          setStarCount(project.githubStats?.stars || 0);
+        }
       } catch (error) {
-        console.error('Error initializing likes:', error);
-        // Fallback: try to get from localStorage if available
+        console.error('Error initializing data:', error);
+        // Fallback to static data
         const storedCount = localStorage.getItem(`count_${project.id}`);
         if (storedCount) {
           setLikeCount(parseInt(storedCount, 10));
         }
+        setStarCount(project.githubStats?.stars || 0);
       } finally {
         setIsLoading(false);
+        setIsStarLoading(false);
       }
     };
 
-    initializeLikes();
-  }, [project.id]);
+    initializeData();
+  }, [project.id, project.github, project.githubStats]);
 
   // Handle like/unlike button click (toggle functionality)
   const handleLike = async () => {
@@ -182,6 +219,62 @@ function ProjectCard({ project, index }: ProjectCardProps) {
         localStorage.setItem(likedKey, 'true');
       }
       console.error('Error toggling like:', error);
+    }
+  };
+
+  // Handle star/unstar button click (toggle functionality)
+  const handleStar = async () => {
+    const starredKey = `starred_${project.id}`;
+    
+    console.log(`Toggle star for ${project.id}: current hasStarred = ${hasStarred}, current count = ${starCount}`);
+    
+    try {
+      if (!hasStarred) {
+        // User is STARRING the project
+        // Optimistic update - increment
+        setStarCount(prev => prev + 1);
+        setHasStarred(true);
+
+        // Update localStorage
+        localStorage.setItem(starredKey, 'true');
+
+        // Note: In a real implementation, you would make a PUT request to GitHub API
+        // For portfolio purposes, we'll simulate the action
+        console.log(`Starred project ${project.id}`);
+        
+        // Simulate API call delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+      } else {
+        // User is UNSTARRING the project
+        // Optimistic update - decrement
+        setStarCount(prev => Math.max(prev - 1, 0));
+        setHasStarred(false);
+
+        // Remove from localStorage
+        localStorage.removeItem(starredKey);
+
+        // Note: In a real implementation, you would make a DELETE request to GitHub API
+        // For portfolio purposes, we'll simulate the action
+        console.log(`Unstarred project ${project.id}`);
+        
+        // Simulate API call delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    } catch (error) {
+      // Revert optimistic update if request failed
+      if (!hasStarred) {
+        // Revert star action
+        setStarCount(prev => prev - 1);
+        setHasStarred(false);
+        localStorage.removeItem(starredKey);
+      } else {
+        // Revert unstar action
+        setStarCount(prev => prev + 1);
+        setHasStarred(true);
+        localStorage.setItem(starredKey, 'true');
+      }
+      console.error('Error toggling star:', error);
     }
   };
 
@@ -272,10 +365,32 @@ function ProjectCard({ project, index }: ProjectCardProps) {
         {/* GitHub Stats and Like Button */}
         <div className="flex items-center justify-between mb-4 text-xs" style={{ color: '#EAE6FF' }}>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-              <Star className="w-3 h-3" />
-              <span>{githubStats.stars}</span>
-            </div>
+            {/* Interactive Star Button */}
+            <motion.button
+              onClick={handleStar}
+              disabled={isStarLoading}
+              whileHover={{ scale: isStarLoading ? 1 : 1.1 }}
+              whileTap={{ scale: isStarLoading ? 1 : 0.95 }}
+              className="flex items-center gap-1 px-2 py-1 rounded-md transition-all duration-200 hover:bg-white/5"
+              style={{
+                opacity: isStarLoading ? 0.6 : 1,
+                cursor: isStarLoading ? 'default' : 'pointer'
+              }}
+            >
+              <Star 
+                className={`w-3 h-3 transition-all duration-200 ${
+                  hasStarred 
+                    ? 'fill-yellow-400 text-yellow-400' 
+                    : 'text-gray-400 hover:text-yellow-400'
+                }`}
+                fill={hasStarred ? 'currentColor' : 'none'}
+                stroke={hasStarred ? 'currentColor' : 'currentColor'}
+              />
+              <span className="text-xs font-medium">
+                {isStarLoading ? '...' : starCount}
+              </span>
+            </motion.button>
+            
             <div className="flex items-center gap-1">
               <GitFork className="w-3 h-3" />
               <span>{githubStats.forks}</span>
@@ -314,7 +429,26 @@ function ProjectCard({ project, index }: ProjectCardProps) {
           {getProjectOutcome(project.title)}
         </div>
 
-        
+        {/* Case Study Button for Major Projects */}
+        {(project.id === 'ai-safety-system' || project.id === 'stock-forecaster' || project.id === 'vibe-navigator') && (
+          <div className="mt-auto pt-4">
+            <Link href={`/projects/${project.id}#projects`}>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-semibold text-sm transition-all duration-300 hover:shadow-lg"
+                style={{ 
+                  backgroundColor: '#9D50BB', 
+                  color: '#EAE6FF',
+                  border: '1px solid #9D50BB'
+                }}
+              >
+                <FileText className="w-4 h-4" />
+                Read Case Study
+              </motion.button>
+            </Link>
+          </div>
+        )}
       </div>
     </motion.div>
   );

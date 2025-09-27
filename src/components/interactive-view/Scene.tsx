@@ -10,6 +10,7 @@ import { Project } from '@/data/types';
 import { Neuron } from './Neuron';
 import { CosmicDust } from './CosmicNebula';
 import { CentralCore } from './CentralCore';
+import { HoverablePathway } from './HoverablePathway';
 
 interface SceneProps {
   onProjectClick?: (project: Project) => void;
@@ -95,13 +96,11 @@ export default function Scene({ onProjectClick, onLoad }: SceneProps) {
         {/* PATHWAYS (Dynamically created from your data file) */}
         {projects.map(project => (
           project.tech.length >= 2 && (
-            <Line
+            <HoverablePathway
               key={project.id}
               points={[getSkillPosition(project.tech[0]), getSkillPosition(project.tech[1])]}
-              color="white"
-              lineWidth={1}
-              dashed={false}
-              onClick={() => onProjectClick?.(project)}
+              project={project}
+              onProjectClick={onProjectClick}
             />
           )
         ))}
@@ -109,39 +108,33 @@ export default function Scene({ onProjectClick, onLoad }: SceneProps) {
         {/* Additional connections for multi-skill projects */}
         {projects.map(project => (
           project.tech.length >= 3 && (
-            <Line
+            <HoverablePathway
               key={`${project.id}-2`}
               points={[getSkillPosition(project.tech[1]), getSkillPosition(project.tech[2])]}
-              color="white"
-              lineWidth={1}
-              dashed={false}
-              onClick={() => onProjectClick?.(project)}
+              project={project}
+              onProjectClick={onProjectClick}
             />
           )
         ))}
         
         {projects.map(project => (
           project.tech.length >= 4 && (
-            <Line
+            <HoverablePathway
               key={`${project.id}-3`}
               points={[getSkillPosition(project.tech[2]), getSkillPosition(project.tech[3])]}
-              color="white"
-              lineWidth={1}
-              dashed={false}
-              onClick={() => onProjectClick?.(project)}
+              project={project}
+              onProjectClick={onProjectClick}
             />
           )
         ))}
         
         {projects.map(project => (
           project.tech.length >= 5 && (
-            <Line
+            <HoverablePathway
               key={`${project.id}-4`}
               points={[getSkillPosition(project.tech[3]), getSkillPosition(project.tech[4])]}
-              color="white"
-              lineWidth={1}
-              dashed={false}
-              onClick={() => onProjectClick?.(project)}
+              project={project}
+              onProjectClick={onProjectClick}
             />
           )
         ))}

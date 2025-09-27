@@ -6,9 +6,10 @@ import { Brain, Monitor } from 'lucide-react';
 interface ViewToggleProps {
   viewMode: 'interactive' | 'classic';
   onToggle: () => void;
+  showSwitchToInteractive?: boolean;
 }
 
-export default function ViewToggle({ viewMode, onToggle }: ViewToggleProps) {
+export default function ViewToggle({ viewMode, onToggle, showSwitchToInteractive = true }: ViewToggleProps) {
   return (
     <motion.button
       initial={{ opacity: 0, scale: 0.8 }}
@@ -36,7 +37,7 @@ export default function ViewToggle({ viewMode, onToggle }: ViewToggleProps) {
         className="absolute -bottom-16 left-1/2 transform -translate-x-1/2 text-white text-sm font-semibold opacity-100 text-center"
         style={{ zIndex: 9999, lineHeight: '1.8', minWidth: '200px' }}
       >
-        Switch to {viewMode === 'interactive' ? 'Classic' : 'Interactive'}<br />View
+        Switch to {showSwitchToInteractive ? 'Interactive' : 'Classic'}<br />View
       </motion.div>
     </motion.button>
   );

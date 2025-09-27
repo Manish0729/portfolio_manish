@@ -13,19 +13,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create transporter using Gmail (you'll need to set up app password)
+    // Validate environment variables
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+      console.error('Gmail environment variables not configured');
+      return NextResponse.json(
+        { error: 'Email service not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Create transporter using Gmail SMTP
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: parseInt(process.env.SMTP_PORT || '587'),
+      secure: false, // true for 465, false for other ports
       auth: {
-        user: 'manishkumar.boss50403@gmail.com',
-        pass: process.env.GMAIL_APP_PASSWORD, // You'll need to set this in .env.local
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
       },
     });
 
     // Email content
+    const recipientEmail = process.env.CONTACT_EMAIL || process.env.GMAIL_USER;
     const mailOptions = {
-      from: 'manishkumar.boss50403@gmail.com',
-      to: 'manishkumar.boss50403@gmail.com',
+      from: process.env.GMAIL_USER,
+      to: recipientEmail,
       subject: `Portfolio Contact from ${name}`,
       html: `
         <h3>New Contact Form Submission</h3>

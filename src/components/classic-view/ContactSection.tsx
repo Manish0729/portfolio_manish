@@ -151,32 +151,47 @@ END:VCARD`;
 
             {/* Social Media Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-              <motion.div
+              <motion.a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
                 whileHover={{ scale: 1.05 }}
-                className="text-center p-4 rounded-lg border" style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB' }}
+                whileTap={{ scale: 0.95 }}
+                className="text-center p-4 rounded-lg border cursor-pointer transition-all duration-300 hover:shadow-lg" 
+                style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB' }}
               >
                 <Github className="w-6 h-6 mx-auto mb-2" style={{ color: '#9D50BB' }} />
                 <div className="text-2xl font-bold" style={{ color: '#EAE6FF' }}>{socialStats.githubStars}</div>
                 <div className="text-xs" style={{ color: '#EAE6FF' }}>GitHub Stars</div>
-              </motion.div>
+              </motion.a>
               
-              <motion.div
+              <motion.a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
                 whileHover={{ scale: 1.05 }}
-                className="text-center p-4 rounded-lg border" style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB' }}
+                whileTap={{ scale: 0.95 }}
+                className="text-center p-4 rounded-lg border cursor-pointer transition-all duration-300 hover:shadow-lg" 
+                style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB' }}
               >
                 <Linkedin className="w-6 h-6 mx-auto mb-2" style={{ color: '#9D50BB' }} />
                 <div className="text-2xl font-bold" style={{ color: '#EAE6FF' }}>{socialStats.linkedinFollowers}</div>
                 <div className="text-xs" style={{ color: '#EAE6FF' }}>LinkedIn Followers</div>
-              </motion.div>
+              </motion.a>
               
-              <motion.div
+              <motion.a
+                href={profile.hackerrank}
+                target="_blank"
+                rel="noopener noreferrer"
                 whileHover={{ scale: 1.05 }}
-                className="text-center p-4 rounded-lg border" style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB' }}
+                whileTap={{ scale: 0.95 }}
+                className="text-center p-4 rounded-lg border cursor-pointer transition-all duration-300 hover:shadow-lg" 
+                style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB' }}
               >
                 <Award className="w-6 h-6 mx-auto mb-2" style={{ color: '#9D50BB' }} />
                 <div className="text-2xl font-bold" style={{ color: '#EAE6FF' }}>{socialStats.hackerrankBadges}</div>
                 <div className="text-xs" style={{ color: '#EAE6FF' }}>HackerRank Badges</div>
-              </motion.div>
+              </motion.a>
             </div>
 
             {/* Download Buttons */}

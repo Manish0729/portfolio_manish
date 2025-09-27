@@ -1,13 +1,31 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [isHidden, setIsHidden] = useState(false);
+  
+  const { scrollY } = useScroll();
+
+  // Smart navbar hide/show logic
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() || 0;
+    const direction = latest > previous ? "down" : "up";
+    
+    // Hide navbar when scrolling down past 200px
+    if (direction === "down" && latest > 200) {
+      setIsHidden(true);
+    }
+    // Show navbar when scrolling up
+    else if (direction === "up") {
+      setIsHidden(false);
+    }
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,6 +51,24 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Animation variants for smart navbar
+  const navbarVariants = {
+    visible: {
+      y: 0,
+      transition: {
+        duration: 0.3,
+        ease: "easeInOut"
+      }
+    },
+    hidden: {
+      y: "-100%",
+      transition: {
+        duration: 0.3,
+        ease: "easeInOut"
+      }
+    }
+  };
+
   const navItems = [
     { name: 'Home', href: '#home' },
     { name: 'Experience', href: '#experience' },
@@ -55,8 +91,9 @@ export default function Navbar() {
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
+      variants={navbarVariants}
+      initial="visible"
+      animate={isHidden ? "hidden" : "visible"}
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled 
           ? 'backdrop-blur-md border-b' 

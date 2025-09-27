@@ -153,7 +153,7 @@ export const experiences: Experience[] = [
     id: "bachelor-bca",
     date: "2023 - Present",
     title: "Bachelor of Computer Applications",
-    company: "Orion Institute Of Technology, Greater Noida",
+    company: "GNIOT Institute Of Technology, Greater Noida",
     description: "Comprehensive study in computer applications, software development, database management, and system design with hands-on project experience."
   },
 ];
