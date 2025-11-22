@@ -19,7 +19,9 @@ export async function GET(
     // Get the current like count from KV store (with fallback)
     let likeCount = 0;
     try {
-      likeCount = await kv.get(projectId) || 0;
+      // Temporarily disable KV to avoid authentication errors
+      // likeCount = await kv.get(projectId) || 0;
+      likeCount = 0; // Use fallback for now
     } catch (error) {
       // Fallback to 0 if KV is not configured
       console.warn('Vercel KV not configured, using fallback:', error);
@@ -58,14 +60,17 @@ export async function POST(
     // Atomically increment the like count in KV store (with fallback)
     let newLikeCount = 0;
     try {
-      newLikeCount = await kv.incr(projectId);
+      // Temporarily disable KV to avoid authentication errors
+      // newLikeCount = await kv.incr(projectId);
+      newLikeCount = 1; // Use fallback for now
     } catch (error) {
       // Fallback: return current count + 1 if KV is not configured
       console.warn('Vercel KV not configured, using fallback:', error);
       try {
-        const currentCount = await kv.get(projectId) || 0;
-        newLikeCount = Number(currentCount) + 1;
-        await kv.set(projectId, newLikeCount);
+        // const currentCount = await kv.get(projectId) || 0;
+        // newLikeCount = Number(currentCount) + 1;
+        // await kv.set(projectId, newLikeCount);
+        newLikeCount = 1; // Use fallback for now
       } catch (fallbackError) {
         // If KV is completely unavailable, use localStorage-based fallback
         newLikeCount = 1;

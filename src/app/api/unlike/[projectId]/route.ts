@@ -17,20 +17,22 @@ export async function POST(
 
     let newLikeCount = 0;
     try {
-      // Decrement the like count atomically
-      newLikeCount = await kv.decr(projectId);
-      
-      // Ensure the count doesn't go below 0
-      if (newLikeCount < 0) {
-        newLikeCount = 0;
-        await kv.set(projectId, 0);
-      }
+      // Temporarily disable KV to avoid authentication errors
+      // newLikeCount = await kv.decr(projectId);
+      // 
+      // // Ensure the count doesn't go below 0
+      // if (newLikeCount < 0) {
+      //   newLikeCount = 0;
+      //   await kv.set(projectId, 0);
+      // }
+      newLikeCount = 0; // Use fallback for now
     } catch (error) {
       console.warn('Vercel KV not configured, using fallback:', error);
       try {
-        const currentCount = await kv.get(projectId) || 0;
-        newLikeCount = Math.max(Number(currentCount) - 1, 0);
-        await kv.set(projectId, newLikeCount);
+        // const currentCount = await kv.get(projectId) || 0;
+        // newLikeCount = Math.max(Number(currentCount) - 1, 0);
+        // await kv.set(projectId, newLikeCount);
+        newLikeCount = 0; // Use fallback for now
       } catch (fallbackError) {
         newLikeCount = 0;
       }

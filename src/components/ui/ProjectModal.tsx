@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, ExternalLink, FileText, Download } from 'lucide-react';
 import { Project } from '@/data/types';
 import Image from 'next/image';
 
@@ -84,6 +84,74 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                       {tech}
                     </span>
                   ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-3">
+                <h3 className="text-xl font-semibold" style={{ color: '#EAE6FF' }}>Links & Documents</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* GitHub Link */}
+                  <motion.a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-300 hover:shadow-lg"
+                    style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB', color: '#EAE6FF' }}
+                  >
+                    <ExternalLink className="w-5 h-5" />
+                    <span className="font-medium">GitHub Repository</span>
+                  </motion.a>
+
+                  {/* Live Demo Link */}
+                  {project.liveDemo && (
+                    <motion.a
+                      href={project.liveDemo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-300 hover:shadow-lg"
+                      style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB', color: '#EAE6FF' }}
+                    >
+                      <ExternalLink className="w-5 h-5" />
+                      <span className="font-medium">Live Demo</span>
+                    </motion.a>
+                  )}
+
+                  {/* Project Report PDF */}
+                  {project.projectReport && (
+                    <motion.a
+                      href={project.projectReport}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-300 hover:shadow-lg"
+                      style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB', color: '#EAE6FF' }}
+                    >
+                      <FileText className="w-5 h-5" />
+                      <span className="font-medium">Project Report</span>
+                    </motion.a>
+                  )}
+
+                  {/* Presentation PDF */}
+                  {project.presentation && (
+                    <motion.a
+                      href={project.presentation}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-3 px-4 py-3 rounded-lg border transition-all duration-300 hover:shadow-lg"
+                      style={{ backgroundColor: '#1A142D', borderColor: '#9D50BB', color: '#EAE6FF' }}
+                    >
+                      <Download className="w-5 h-5" />
+                      <span className="font-medium">Presentation</span>
+                    </motion.a>
+                  )}
                 </div>
               </div>
 

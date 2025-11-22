@@ -40,9 +40,12 @@ export default function ProjectCaseStudy({ params }: ProjectCaseStudyProps) {
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center text-white">
           <h1 className="text-2xl font-bold mb-4">Project Not Found</h1>
-          <Link href="/" className="text-purple-400 hover:text-purple-300">
+          <button 
+            onClick={() => router.back()}
+            className="text-purple-400 hover:text-purple-300 cursor-pointer"
+          >
             ← Back to Portfolio
-          </Link>
+          </button>
         </div>
       </div>
     );
@@ -58,7 +61,7 @@ export default function ProjectCaseStudy({ params }: ProjectCaseStudyProps) {
       >
         <div className="max-w-6xl mx-auto px-6 py-4">
           <button 
-            onClick={() => router.push('/?from=case-study')}
+            onClick={() => router.back()}
             className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -419,13 +422,13 @@ export default function ProjectCaseStudy({ params }: ProjectCaseStudyProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
-          className="flex flex-wrap gap-4 justify-center"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 justify-center"
         >
           <a
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+            className="flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors justify-center"
           >
             <Github className="w-5 h-5" />
             View Source Code
@@ -436,10 +439,34 @@ export default function ProjectCaseStudy({ params }: ProjectCaseStudyProps) {
               href={project.liveDemo}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors justify-center"
             >
               <ExternalLink className="w-5 h-5" />
               Live Demo
+            </a>
+          )}
+
+          {project.projectReport && (
+            <a
+              href={project.projectReport}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors justify-center"
+            >
+              <ExternalLink className="w-5 h-5" />
+              Project Report
+            </a>
+          )}
+
+          {project.presentation && (
+            <a
+              href={project.presentation}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 rounded-lg transition-colors justify-center"
+            >
+              <ExternalLink className="w-5 h-5" />
+              Presentation
             </a>
           )}
         </motion.div>

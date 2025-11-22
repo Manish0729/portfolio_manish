@@ -1,12 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Star, GitFork, Users, User, Heart, FileText } from 'lucide-react';
+import { Star, GitFork, Users, User, Heart, FileText, Share2 } from 'lucide-react';
 import { projects } from '@/data';
 import { Project } from '@/data/types';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useShare } from '@/hooks/useShare';
+import { Toast } from '@/components/ui/Toast';
 
 interface ProjectCardProps {
   project: Project;
@@ -19,10 +21,17 @@ function ProjectCard({ project, index }: ProjectCardProps) {
   const [hasLiked, setHasLiked] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   
-  // GitHub star system state
+  // GitHub star system state (only for display)
   const [starCount, setStarCount] = useState(0);
-  const [hasStarred, setHasStarred] = useState(false);
   const [isStarLoading, setIsStarLoading] = useState(true);
+
+  // Share functionality
+  const { handleShare, didCopy } = useShare({
+    title: project.title,
+    text: project.description,
+    url: typeof window !== 'undefined' ? `${window.location.origin}/projects/${project.id}` : `/projects/${project.id}`
+  });
+
 
   const getProjectIcon = (title: string) => {
     if (title.includes('AI') || title.includes('Safety')) return '🤖';
@@ -89,11 +98,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
           }
         }
 
-        // Initialize GitHub stars
-        const starredKey = `starred_${project.id}`;
-        const userHasStarred = localStorage.getItem(starredKey) === 'true';
-        setHasStarred(userHasStarred);
-
+        // Initialize GitHub stars (display only)
         // Extract repo name from GitHub URL
         if (project.github) {
           const repoMatch = project.github.match(/github\.com\/([^\/]+\/[^\/]+)/);
@@ -107,7 +112,10 @@ function ProjectCard({ project, index }: ProjectCardProps) {
               console.log(`Fetched GitHub stars for ${repoName}:`, starData.stars);
               setStarCount(starData.stars || 0);
             } else {
-              console.error(`Failed to fetch GitHub stars for ${repoName}:`, starResponse.status);
+              // Silently handle 404 errors (repository doesn't exist yet)
+              if (starResponse.status !== 404) {
+                console.warn(`GitHub API returned ${starResponse.status} for ${repoName}`);
+              }
               // Fallback to static data
               setStarCount(project.githubStats?.stars || 0);
             }
@@ -222,59 +230,11 @@ function ProjectCard({ project, index }: ProjectCardProps) {
     }
   };
 
-  // Handle star/unstar button click (toggle functionality)
-  const handleStar = async () => {
-    const starredKey = `starred_${project.id}`;
-    
-    console.log(`Toggle star for ${project.id}: current hasStarred = ${hasStarred}, current count = ${starCount}`);
-    
-    try {
-      if (!hasStarred) {
-        // User is STARRING the project
-        // Optimistic update - increment
-        setStarCount(prev => prev + 1);
-        setHasStarred(true);
-
-        // Update localStorage
-        localStorage.setItem(starredKey, 'true');
-
-        // Note: In a real implementation, you would make a PUT request to GitHub API
-        // For portfolio purposes, we'll simulate the action
-        console.log(`Starred project ${project.id}`);
-        
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-      } else {
-        // User is UNSTARRING the project
-        // Optimistic update - decrement
-        setStarCount(prev => Math.max(prev - 1, 0));
-        setHasStarred(false);
-
-        // Remove from localStorage
-        localStorage.removeItem(starredKey);
-
-        // Note: In a real implementation, you would make a DELETE request to GitHub API
-        // For portfolio purposes, we'll simulate the action
-        console.log(`Unstarred project ${project.id}`);
-        
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 500));
-      }
-    } catch (error) {
-      // Revert optimistic update if request failed
-      if (!hasStarred) {
-        // Revert star action
-        setStarCount(prev => prev - 1);
-        setHasStarred(false);
-        localStorage.removeItem(starredKey);
-      } else {
-        // Revert unstar action
-        setStarCount(prev => prev + 1);
-        setHasStarred(true);
-        localStorage.setItem(starredKey, 'true');
-      }
-      console.error('Error toggling star:', error);
+  // Handle star button click - redirect to GitHub for real starring
+  const handleStar = () => {
+    if (project.github) {
+      // Open GitHub repository in a new tab for real starring
+      window.open(project.github, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -362,10 +322,10 @@ function ProjectCard({ project, index }: ProjectCardProps) {
           )}
         </div>
 
-        {/* GitHub Stats and Like Button */}
+        {/* GitHub Stats, Share and Like Button */}
         <div className="flex items-center justify-between mb-4 text-xs" style={{ color: '#EAE6FF' }}>
           <div className="flex items-center gap-4">
-            {/* Interactive Star Button */}
+            {/* GitHub Star Button - Redirects to GitHub */}
             <motion.button
               onClick={handleStar}
               disabled={isStarLoading}
@@ -376,15 +336,12 @@ function ProjectCard({ project, index }: ProjectCardProps) {
                 opacity: isStarLoading ? 0.6 : 1,
                 cursor: isStarLoading ? 'default' : 'pointer'
               }}
+              title="Click to star on GitHub"
             >
               <Star 
-                className={`w-3 h-3 transition-all duration-200 ${
-                  hasStarred 
-                    ? 'fill-yellow-400 text-yellow-400' 
-                    : 'text-gray-400 hover:text-yellow-400'
-                }`}
-                fill={hasStarred ? 'currentColor' : 'none'}
-                stroke={hasStarred ? 'currentColor' : 'currentColor'}
+                className="w-3 h-3 transition-all duration-200 text-gray-400 hover:text-yellow-400"
+                fill="none"
+                stroke="currentColor"
               />
               <span className="text-xs font-medium">
                 {isStarLoading ? '...' : starCount}
@@ -397,31 +354,48 @@ function ProjectCard({ project, index }: ProjectCardProps) {
             </div>
           </div>
           
-          {/* Subtle Like Button */}
-          <motion.button
-            onClick={handleLike}
-            disabled={isLoading}
-            whileHover={{ scale: isLoading ? 1 : 1.1 }}
-            whileTap={{ scale: isLoading ? 1 : 0.95 }}
-            className="flex items-center gap-1 px-2 py-1 rounded-md transition-all duration-200 hover:bg-white/5"
-            style={{
-              opacity: isLoading ? 0.6 : 1,
-              cursor: isLoading ? 'default' : 'pointer'
-            }}
-          >
-            <Heart 
-              className={`w-3 h-3 transition-all duration-200 ${
-                hasLiked 
-                  ? 'fill-red-500 text-red-500' 
-                  : 'text-gray-400 hover:text-red-400'
-              }`}
-              fill={hasLiked ? 'currentColor' : 'none'}
-              stroke={hasLiked ? 'currentColor' : 'currentColor'}
-            />
-            <span className="text-xs font-medium">
-              {isLoading ? '...' : likeCount}
-            </span>
-          </motion.button>
+          <div className="flex items-center gap-3">
+            {/* Share Button */}
+            <motion.button
+              onClick={handleShare}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-1 px-2 py-1 rounded-md transition-all duration-200 hover:bg-white/5"
+              title="Share this project"
+            >
+              <Share2 
+                className="w-3 h-3 transition-all duration-200 text-gray-400 hover:text-blue-400"
+                fill="none"
+                stroke="currentColor"
+              />
+            </motion.button>
+            
+            {/* Subtle Like Button */}
+            <motion.button
+              onClick={handleLike}
+              disabled={isLoading}
+              whileHover={{ scale: isLoading ? 1 : 1.1 }}
+              whileTap={{ scale: isLoading ? 1 : 0.95 }}
+              className="flex items-center gap-1 px-2 py-1 rounded-md transition-all duration-200 hover:bg-white/5"
+              style={{
+                opacity: isLoading ? 0.6 : 1,
+                cursor: isLoading ? 'default' : 'pointer'
+              }}
+            >
+              <Heart 
+                className={`w-3 h-3 transition-all duration-200 ${
+                  hasLiked 
+                    ? 'fill-red-500 text-red-500' 
+                    : 'text-gray-400 hover:text-red-400'
+                }`}
+                fill={hasLiked ? 'currentColor' : 'none'}
+                stroke={hasLiked ? 'currentColor' : 'currentColor'}
+              />
+              <span className="text-xs font-medium">
+                {isLoading ? '...' : likeCount}
+              </span>
+            </motion.button>
+          </div>
         </div>
 
         {/* Outcome */}
@@ -432,7 +406,7 @@ function ProjectCard({ project, index }: ProjectCardProps) {
         {/* Case Study Button for Major Projects */}
         {(project.id === 'ai-safety-system' || project.id === 'stock-forecaster' || project.id === 'vibe-navigator') && (
           <div className="mt-auto pt-4">
-            <Link href={`/projects/${project.id}#projects`}>
+            <Link href={`/projects/${project.id}`}>
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -450,6 +424,9 @@ function ProjectCard({ project, index }: ProjectCardProps) {
           </div>
         )}
       </div>
+      
+      {/* Toast Notification */}
+      <Toast isVisible={didCopy} />
     </motion.div>
   );
 }

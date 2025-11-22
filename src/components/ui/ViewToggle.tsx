@@ -2,22 +2,24 @@
 
 import { motion } from 'framer-motion';
 import { Brain, Monitor } from 'lucide-react';
+import Link from 'next/link';
 
 interface ViewToggleProps {
   viewMode: 'interactive' | 'classic';
-  onToggle: () => void;
   showSwitchToInteractive?: boolean;
 }
 
-export default function ViewToggle({ viewMode, onToggle, showSwitchToInteractive = true }: ViewToggleProps) {
+export default function ViewToggle({ viewMode, showSwitchToInteractive = true }: ViewToggleProps) {
+  const href = viewMode === 'classic' ? '/synaptic-entry' : '/classic';
+  
   return (
-    <motion.button
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 1 }}
-      onClick={onToggle}
-      className="fixed top-6 left-14 z-50 bg-black/20 backdrop-blur-md border border-white/20 rounded-full p-3 hover:bg-black/40 transition-all duration-300 group"
-    >
+    <Link href={href}>
+      <motion.button
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1 }}
+        className="fixed top-6 left-14 z-50 bg-black/20 backdrop-blur-md border border-white/20 rounded-full p-3 hover:bg-black/40 transition-all duration-300 group"
+      >
       <motion.div
         animate={{ rotate: viewMode === 'interactive' ? 0 : 180 }}
         transition={{ duration: 0.5 }}
@@ -39,7 +41,8 @@ export default function ViewToggle({ viewMode, onToggle, showSwitchToInteractive
       >
         Switch to {showSwitchToInteractive ? 'Interactive' : 'Classic'}<br />View
       </motion.div>
-    </motion.button>
+      </motion.button>
+    </Link>
   );
 }
 

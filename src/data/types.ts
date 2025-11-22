@@ -18,6 +18,8 @@ export interface Project {
     stars: number;
     forks: number;
   };
+  projectReport?: string; // Path to project report PDF
+  presentation?: string; // Path to presentation PDF
 }
 
 export interface Experience {
